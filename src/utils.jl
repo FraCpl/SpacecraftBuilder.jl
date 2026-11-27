@@ -75,7 +75,7 @@ end
 # To get JG from JA, provide a negative mass!
 # JG = translateInertia(JA,-mass,posGA)
 @inline translateInertia(JG_X, mass, posGA_X) = toMatrix(translateInertiaCore(JG_X, mass, posGA_X))
-@inline translateInertia!(JA_X, JG_X, mass, posGA_X) = toMatrix!(JA_X, translateInertiaCore(JG_X, mass, posGA_X))
+@inline translateInertia!(JA_X, JG_X, mass, posGA_X) = copyto!(JA_X, translateInertiaCore(JG_X, mass, posGA_X))
 
 @inline translateInertiaToCoM(JA_X, mass, posGA_X) = translateInertia(JA_X, -mass, posGA_X)     # JG_X
 @inline translateInertiaToCoM!(JG_X, JA_X, mass, posGA_X) = translateInertia!(JG_X, JA_X, -mass, posGA_X)
