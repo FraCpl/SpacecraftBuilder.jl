@@ -49,10 +49,10 @@ end
     return Ixx, Ixy, Ixz, Ixy, Iyy, Iyz, Ixz, Iyz, Izz
 end
 
-@inline invertInertia(J::Matrix3x3) = invertInertiaCore(J)
+@inline invertInertia(J) = invertInertiaCore(J)
 @inline invertInertia!(invJ, J) = toMatrix!(invJ, invertInertiaCore(J))
 
-@inline rotateInertia(R_BA::Matrix3x3, J_A::Matrix3x3) = rotateInertiaCore(R_BA, J_A)
+@inline rotateInertia(R_BA::Quats.Mat3, J_A::Quats.Mat3) = rotateInertiaCore(R_BA, J_A)
 @inline rotateInertia(R_BA, J_A::AbstractMatrix) = toMatrix(rotateInertiaCore(R_BA, J_A))
 @inline rotateInertia!(J_B, R_BA, J_A) = toMatrix!(J_B, rotateInertiaCore(R_BA, J_A))
 
@@ -199,12 +199,9 @@ function randomInertia(JnomG::Matrix{Float64}, err::Vector{Float64})::Matrix{Flo
 end
 
 function massMatrix2mci(MQ_B)
-    if !isdiag(MQ_B[1:3, 1:3])
-        @warn("Waring: mass not diagonal")
-    end
-    if norm(MQ_B - MQ_B') > 1e-9
-        @warn("Mass matrix not symmetrical")
-    end
+    !isdiag(MQ_B[1:3, 1:3]) && @warn("Waring: mass not diagonal")
+    norm(MQ_B - MQ_B') > 1e-9 && @warn("Mass matrix not symmetrical")
+
     mass = MQ_B[1, 1]
     JQ_B = MQ_B[4:6, 4:6]
     verifyInertia(JQ_B)
